@@ -722,3 +722,85 @@ input[type="file"] { display: none; }
   #headline .en { font-size: clamp(32px, 7vw, 48px); line-height: 1.15; }
   .photo { width: 28px; height: 35px; }
 }
+
+
+#移动端
+@media (max-width: 768px) {
+  #topCamBar {
+    width: auto !important;
+    max-width: 116px !important;
+    top: 10px !important;
+    right: 10px !important;
+  }
+
+  #topCamToggle {
+    padding: 6px 10px !important;
+    font-size: 10px !important;
+  }
+
+  #topCamPanel {
+    width: 92px !important;
+    margin-top: 6px !important;
+  }
+
+  .cam-wrap {
+    width: 92px !important;
+    height: 69px !important;
+    border-radius: 8px !important;
+  }
+
+  #webcam,
+  #handCanvas {
+    width: 92px !important;
+    height: 69px !important;
+    object-fit: cover !important;
+  }
+
+  #gestureGuide {
+    display: none !important;
+  }
+
+  #gestureStatus {
+    font-size: 9.5px !important;
+    line-height: 1.3 !important;
+    max-width: 106px !important;
+    text-align: right !important;
+  }
+
+  #headline {
+    top: 6% !important;
+    left: 14px !important;
+    transform: none !important;
+  }
+
+  #headline .en,
+  #headline .sub {
+    font-size: 28px !important;
+    line-height: 1.12 !important;
+  }
+
+  #status {
+    left: 10px !important;
+    bottom: 10px !important;
+    font-size: 9.5px !important;
+    padding: 6px 10px !important;
+    max-width: 56vw !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #bottomRightDock {
+    right: 10px !important;
+    bottom: 10px !important;
+  }
+
+  .dock-btn {
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+  }
+
+  #subDrawer {
+    width: 220px !important;
+  }
+}
