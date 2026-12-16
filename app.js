@@ -1,4 +1,15 @@
 (() => {
+  const isMobile = window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const MOBILE_CFG = {
+  camWidth: 320,
+  camHeight: 240,
+  camFps: 20,
+  modelComplexity: 0,
+  minConfidence: 0.55,
+  handIntervalMs: 110,
+  treeX: 0
+};
+  
   const $ = id => document.getElementById(id);
   const toast = s => {
     const t = $('toast');
