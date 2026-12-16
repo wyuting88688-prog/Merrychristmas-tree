@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#040711">
+<title>Merry Christmas</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="scene"></canvas>
+<canvas id="snow"></canvas>
+<canvas id="fireworks"></canvas>
+<div id="vignette"></div>
+
+<!-- 背景仅保留 Merry Christmas 英文（两行展示，位于左侧与圣诞树之间居中） -->
+<div id="headline">
+  <div class="en sub">Merry<br><span>Christmas</span></div>
+</div>
+
+<div id="intro">
+  <h1>Merry Christmas</h1>
+  <button id="start" type="button">开启圣诞星光 ✧</button>
+</div>
+
+<!-- 手势“从左往右划过”召唤：圣诞老人驾麋鹿车 -->
+<div id="sleighBanner" aria-hidden="true">
+  <svg class="sleigh-svg" viewBox="0 0 420 120">
+    <defs>
+      <filter id="sleighGlow" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+    <g filter="url(#sleighGlow)">
+      <!-- 麋鹿 -->
+      <g class="sleigh-deer" transform="translate(235, 36)">
+        <path d="M26 2 L20 -12 M23 -6 L15 -10 M24 -8 L30 -14" stroke="#f7df9c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M33 2 L39 -12 M36 -6 L44 -10 M35 -8 L29 -14" stroke="#f7df9c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path class="deer-leg-1" d="M10 24 L6 42 M17 24 L15 42" stroke="#d19c6a" stroke-width="3.4" stroke-linecap="round"/>
+        <path class="deer-leg-2" d="M26 24 L30 42 M32 24 L36 42" stroke="#bd8654" stroke-width="3.4" stroke-linecap="round"/>
+        <ellipse cx="21" cy="17" rx="16" ry="8.5" fill="#d19c6a"/>
+        <circle cx="37" cy="9" r="7.2" fill="#d19c6a"/>
+        <circle cx="39.5" cy="7.5" r="1.5" fill="#251c2e"/>
+        <circle cx="44" cy="10" r="2.8" fill="#ff5b6b"/>
+        <path d="M29 14 Q35 18 39 15" stroke="#ef4758" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      </g>
+      <!-- 缰绳 -->
+      <line x1="158" y1="56" x2="236" y2="52" stroke="#f7df9c" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <!-- 麋鹿雪橇车 + 圣诞老人 -->
+      <g transform="translate(96, 40)">
+        <path d="M4 28 H54 C60 28, 63 22, 60 16 L54 19 H6 C2 19, 0 24, 4 28 Z" fill="#c92a3b" stroke="#f7df9c" stroke-width="1.5"/>
+        <path d="M0 32 Q32 37 66 28" stroke="#f7df9c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <!-- 圣诞老人 -->
+        <circle cx="30" cy="10" r="8.5" fill="#ffd8bc"/>
+        <path d="M19 19 C19 11, 41 11, 41 19 Z" fill="#ef4758"/>
+        <path d="M20 7 C22 -7, 39 -7, 45 1 L36 6 Z" fill="#ef4758"/>
+        <rect x="19" y="5" width="22" height="4.5" rx="2" fill="#fffdf8"/>
+        <circle cx="45" cy="1" r="3.4" fill="#fffdf8"/>
+        <path d="M21 12 C21 20, 39 20, 39 12 Z" fill="#fffdf8"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<!-- 开场卡通圣诞老人 -->
+<div id="santaStage">
+  <div class="santa" id="santa">
+    <svg class="santa-svg" viewBox="0 0 180 220" width="160" height="196" aria-hidden="true">
+      <defs>
+        <linearGradient id="suitGrad" x1="0%" y1="0%" x2="100%" y2="1">
+          <stop offset="0%" stop-color="#ef4758"/>
+          <stop offset="100%" stop-color="#a81c2c"/>
+        </linearGradient>
+        <linearGradient id="sackGrad" x1="0%" y1="0%" x2="100%" y2="1">
+          <stop offset="0%" stop-color="#f5d382"/>
+          <stop offset="100%" stop-color="#b88934"/>
+        </linearGradient>
+        <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#f6d994" flood-opacity="0.35"/>
+        </filter>
+      </defs>
+      <g filter="url(#softGlow)">
+        <g class="santa-sack">
+          <path d="M32 76 C12 86, 8 134, 24 156 C38 172, 66 164, 70 138 C73 114, 56 84, 32 76 Z" fill="url(#sackGrad)"/>
+          <path d="M36 74 L56 82" stroke="#fff3cf" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="46" cy="78" r="4" fill="#ef4758"/>
+        </g>
+        <g class="santa-leg-l">
+          <rect x="70" y="156" width="16" height="28" rx="7" fill="#282338"/>
+          <path d="M66 178 H88 C94 178, 98 184, 98 190 C98 194, 94 196, 88 196 H66 C62 196, 60 192, 60 188 C60 182, 62 178, 66 178 Z" fill="#181624"/>
+          <path d="M64 177 H88" stroke="#f6d994" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g class="santa-leg-r">
+          <rect x="98" y="156" width="16" height="28" rx="7" fill="#282338"/>
+          <path d="M94 178 H116 C122 178, 126 184, 126 190 C126 194, 122 196, 116 196 H94 C90 196, 88 192, 88 188 C88 182, 90 178, 94 178 Z" fill="#181624"/>
+          <path d="M92 177 H116" stroke="#f6d994" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <path d="M58 106 C58 88, 126 88, 126 106 L132 154 C132 162, 124 166, 114 166 H70 C60 166, 52 162, 52 154 Z" fill="url(#suitGrad)"/>
+        <rect x="86" y="96" width="12" height="66" rx="6" fill="#fffaf0" opacity="0.92"/>
+        <rect x="55" y="132" width="74" height="11" rx="4" fill="#1c192b"/>
+        <rect x="82" y="130" width="20" height="15" rx="3" fill="none" stroke="#f6d994" stroke-width="3"/>
+        <g class="santa-arm-l">
+          <path d="M60 104 C44 112, 38 128, 46 140" stroke="url(#suitGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <circle cx="48" cy="143" r="8" fill="#fffaf0"/>
+          <circle cx="48" cy="151" r="7" fill="#ffd6b8"/>
+        </g>
+        <g class="santa-arm-r">
+          <path d="M124 104 C140 112, 146 128, 138 140" stroke="url(#suitGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <circle cx="136" cy="143" r="8" fill="#fffaf0"/>
+          <circle cx="136" cy="151" r="7" fill="#ffd6b8"/>
+        </g>
+        <g class="santa-head">
+          <circle cx="92" cy="72" r="26" fill="#ffd8bc"/>
+          <ellipse cx="74" cy="77" rx="5.5" ry="3.2" fill="#ff8f9b" opacity="0.65"/>
+          <ellipse cx="110" cy="77" rx="5.5" ry="3.2" fill="#ff8f9b" opacity="0.65"/>
+          <path d="M77 69 Q81 64 85 69" stroke="#2c2235" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <path d="M99 69 Q103 64 107 69" stroke="#2c2235" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <circle cx="92" cy="75" r="4.5" fill="#f59b82"/>
+          <path d="M66 78 C62 96, 74 112, 92 112 C110 112, 122 96, 118 78 C110 85, 100 84, 92 80 C84 84, 74 85, 66 78 Z" fill="#fffdf8"/>
+          <path d="M76 83 Q84 89 92 82 Q100 89 108 83" stroke="#efe4cc" stroke-width="2" fill="none"/>
+          <path d="M65 56 C68 24, 112 16, 136 38 C122 42, 108 48, 118 57 Z" fill="#ef4758"/>
+          <rect x="62" y="50" width="60" height="12" rx="6" fill="#fffdf8"/>
+          <circle cx="138" cy="39" r="8" fill="#fffdf8"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<!-- 圣诞老人放下的精致礼物盒 -->
+<div id="gift">
+  <div id="giftGlow"></div>
+  <div class="giftbox">
+    <div class="ribbon-v"></div>
+    <div class="ribbon-h"></div>
+  </div>
+  <div class="giftlid">
+    <div class="lid-ribbon"></div>
+    <div class="giftbow">
+      <span class="bow-loop left"></span>
+      <span class="bow-loop right"></span>
+      <span class="bow-knot"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 右上角摄像头开关 + 无边框融于背景的手势说明 -->
+<div id="topCamBar">
+  <button id="topCamToggle" type="button">📷 开启摄像头</button>
+  <div id="topCamPanel" class="hidden">
+    <div class="cam-wrap">
+      <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="handCanvas"></canvas>
+    </div>
+    <div id="gestureStatus">摄像头未开启</div>
+    <div id="gestureGuide">
+      <div>• <b>张开五指</b>：散开圣诞树</div>
+      <div>• <b>握拳</b>：聚合成圣诞树</div>
+      <div>• <b>散开态食指指点 + 捏合</b>：放大拍立得原图；<b>松开捏合</b>放回原图</div>
+      <div>• <b>手指绕圈</b>：转动圣诞树</div>
+      <div>• <b>手掌从左往右横划（召唤圣诞老人与驯鹿）</b>：手心朝前，从左到右快速划过即可召唤圣诞老人驾麋鹿雪橇飞过</div>
+    </div>
+  </div>
+</div>
+
+<div id="photoLayer"></div>
+<div id="handCursor"></div>
+
+<!-- 拍立得放大态交互层 -->
+<div id="photoOverlay">
+  <div class="hint">松开捏合、再次点击照片或按 Esc 放回拍立得原图 · 左右滑动切换照片</div>
+</div>
+
+<div id="status">✧ FORMED · 等待开启</div>
+<div id="toast"></div>
+
+<!-- 右下角折叠式副选项小组件 -->
+<div id="bottomRightDock">
+  <div id="subDrawer" class="hidden">
+    <div class="sub-pane" data-pane="magic">
+      <div class="sub-title">魔法与特效</div>
+      <div class="controls">
+        <button class="ctrl primary" id="replay" type="button">重播开场</button>
+        <button class="ctrl" id="scatterBtn" type="button">↗ 散开选照</button>
+        <button class="ctrl active" id="gatherBtn" type="button">✧ 聚合成树</button>
+        <button class="ctrl active" id="rotateBtn" type="button">转动树：开</button>
+        <button class="ctrl" id="spinBoostBtn" type="button">↻ 加速旋转</button>
+        <button class="ctrl active" id="snowToggleBtn" type="button">❄️ 雪花：开</button>
+        <button class="ctrl" id="fireworkBtn" type="button">✦ 放烟花</button>
+        <button class="ctrl" id="fireworkLoopBtn" type="button">✺ 烟花常驻：关</button>
+        <button class="ctrl active" id="soundToggleBtn" type="button">♪ 音效：开</button>
+      </div>
+    </div>
+
+    <div class="sub-pane" data-pane="colors">
+      <div class="sub-title">圣诞树色彩</div>
+      <div class="controls" style="margin-bottom:8px">
+        <button class="ctrl" id="singleMode" type="button">单选</button>
+        <button class="ctrl active" id="multiMode" type="button">多选</button>
+        <button class="ctrl" id="defaultColors" type="button">默认</button>
+      </div>
+      <div class="colors" id="colors"></div>
+      <div class="small" id="colorNote" style="margin-top:8px">当前颜色：淡粉 + 樱粉</div>
+    </div>
+
+    <div class="sub-pane" data-pane="photos">
+      <div class="sub-title">记忆照片（散开时可选）</div>
+      <div class="controls">
+        <label class="upload-label">＋ 添加照片<input id="photoUpload" type="file" accept="image/*" multiple></label>
+        <button class="ctrl" id="deletePhoto" type="button">删最后张</button>
+        <button class="ctrl" id="clearPhotos" type="button">清空</button>
+        <span id="photoCount">0 / 100</span>
+      </div>
+      <div class="small" style="margin-top:6px">最多支持 100 张照片；散开后点击即可查看拍立得原图。</div>
+    </div>
+
+    <div class="sub-pane" data-pane="display">
+      <div class="sub-title">音乐与画质</div>
+      <div class="controls">
+        <label class="upload-label">♫ 音乐<input id="musicUpload" type="file" accept="audio/*"></label>
+        <button class="ctrl" id="musicToggle" type="button">播放</button>
+        <select id="quality">
+          <option value="high">精致</option>
+          <option value="medium">均衡</option>
+          <option value="low">流畅</option>
+        </select>
+        <button class="ctrl" id="fullscreen" type="button">全屏</button>
+        <button class="ctrl" id="share" type="button">分享</button>
+      </div>
+      <div id="musicInfo">默认背景音乐：圣诞结</div>
+      <input id="volume" type="range" min="0" max="1" step=".01" value=".55">
+      <audio id="audio" src="./圣诞结.m4a" preload="auto" loop></audio>
+    </div>
+  </div>
+
+  <div class="dock-tabs">
+    <button class="dock-btn" data-tab="magic" type="button">✦ 魔法</button>
+    <button class="dock-btn" data-tab="colors" type="button">🎨 色彩</button>
+    <button class="dock-btn" data-tab="photos" type="button">🖼 照片</button>
+    <button class="dock-btn" data-tab="display" type="button">♫ 设置</button>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
