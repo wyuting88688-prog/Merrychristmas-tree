@@ -1,16 +1,19 @@
 (() => {
+  const $ = id => document.getElementById(id);
+
+  // 仅手机端启用的独立参数；电脑端保持原有默认值
   const isMobile = window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const MOBILE_CFG = {
-  camWidth: 320,
-  camHeight: 240,
-  camFps: 20,
-  modelComplexity: 0,
-  minConfidence: 0.55,
-  handIntervalMs: 110,
-  treeX: 0
-};
-  
-  const $ = id => document.getElementById(id);
+    camWidth: 320,
+    camHeight: 240,
+    camFps: 20,
+    modelComplexity: 0,
+    minConfidence: 0.55,
+    handIntervalMs: 110,
+    treeX: 0,
+    maxDpr: 1.5
+  };
+
   const toast = s => {
     const t = $('toast');
     if (!t) return;
@@ -250,6 +253,7 @@
       a.src = DEFAULT_BGM_SRC;
     }
     a.loop = true;
+    a.autoplay = true;
     a.volume = bgmVolume;
     const infoEl = $('musicInfo');
     if (infoEl && !customAudioSelected) {
@@ -263,6 +267,8 @@
     if (!a.getAttribute('src')) {
       a.src = DEFAULT_BGM_SRC;
     }
+    a.loop = true;
+    a.autoplay = true;
     a.volume = bgmVolume;
     a.play().then(() => {
       if ($('musicToggle')) $('musicToggle').textContent = '暂停';
@@ -272,6 +278,11 @@
   }
 
   initDefaultBgm();
+  startCurrentBgm();
+  window.addEventListener('DOMContentLoaded', () => {
+    initDefaultBgm();
+    startCurrentBgm();
+  });
 
   function playParticleChime(isScatter) {
     const ctx = ensureAudioCtx();
@@ -863,6 +874,8 @@
     snowCanvas.height = innerHeight * devicePixelRatio;
     sctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     if (threeReady && renderer && camera) {
+      const capDpr = isMobile ? MOBILE_CFG.maxDpr : 2;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, capDpr));
       renderer.setSize(innerWidth, innerHeight);
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
@@ -1242,7 +1255,8 @@
     if (!window.THREE || threeReady) return;
     const canvas = $('scene');
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const capDpr = isMobile ? MOBILE_CFG.maxDpr : 2;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, capDpr));
     renderer.setSize(innerWidth, innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -1257,7 +1271,7 @@
 
     treeGroup = new THREE.Group();
     scene.add(treeGroup);
-    treeGroup.position.set(1.1, -2.6, 0);
+    treeGroup.position.set(isMobile ? MOBILE_CFG.treeX : 1.1, -2.6, 0);
     treeGroup.scale.set(1, 1, 1);
     treeGroup.visible = false;
 
@@ -1622,7 +1636,8 @@
         treeGroup.position.x += (-0.7 - treeGroup.position.x) * 0.16;
         treeGroup.rotation.y += (0 - treeGroup.rotation.y) * 0.18;
       } else {
-        treeGroup.position.x += (1.1 - treeGroup.position.x) * 0.11;
+        const desiredTreeX = isMobile ? MOBILE_CFG.treeX : 1.1;
+        treeGroup.position.x += (desiredTreeX - treeGroup.position.x) * 0.11;
         treeGroup.rotation.y = rotY;
       }
 
@@ -1989,7 +2004,8 @@
   $('quality').onchange = e => {
     const v = e.target.value;
     if (material) material.size = v === 'high' ? 0.045 : v === 'medium' ? 0.036 : 0.028;
-    if (renderer) renderer.setPixelRatio(Math.min(devicePixelRatio, v === 'high' ? 2 : v === 'medium' ? 1.5 : 1));
+    const capDpr = isMobile ? MOBILE_CFG.maxDpr : 2;
+    if (renderer) renderer.setPixelRatio(Math.min(devicePixelRatio, v === 'high' ? capDpr : v === 'medium' ? Math.min(1.5, capDpr) : 1));
     toast('画质：' + e.target.options[e.target.selectedIndex].text);
   };
 
@@ -2034,7 +2050,7 @@
     $('sleighBanner').classList.remove('fly');
     if (treeGroup) {
       treeGroup.visible = false;
-      treeGroup.position.x = 1.1;
+      treeGroup.position.x = isMobile ? MOBILE_CFG.treeX : 1.1;
       treeGroup.scale.set(1, 1, 1);
     }
     if (treeBodyGroup) {
@@ -2157,9 +2173,11 @@
       startCurrentBgm();
     }
     removeEventListener('pointerdown', unlockBgmOnce);
+    removeEventListener('touchstart', unlockBgmOnce);
     removeEventListener('keydown', unlockBgmOnce);
   }
   addEventListener('pointerdown', unlockBgmOnce, { passive: true });
+  addEventListener('touchstart', unlockBgmOnce, { passive: true });
   addEventListener('keydown', unlockBgmOnce, { passive: true });
 
   function makeScatterSeed(index) {
@@ -2491,7 +2509,12 @@
       $('gestureStatus').textContent = '正在加载手势识别模型…';
 
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: 640, height: 480 },
+        video: {
+          facingMode: 'user',
+          width: isMobile ? MOBILE_CFG.camWidth : 640,
+          height: isMobile ? MOBILE_CFG.camHeight : 480,
+          frameRate: isMobile ? { ideal: MOBILE_CFG.camFps, max: 24 } : { ideal: 30, max: 30 }
+        },
         audio: false
       });
       $('webcam').srcObject = cameraStream;
@@ -2502,21 +2525,24 @@
       hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
       hands.setOptions({
         maxNumHands: 1,
-        modelComplexity: 1,
-        minDetectionConfidence: 0.65,
-        minTrackingConfidence: 0.65
+        modelComplexity: isMobile ? MOBILE_CFG.modelComplexity : 1,
+        minDetectionConfidence: isMobile ? MOBILE_CFG.minConfidence : 0.65,
+        minTrackingConfidence: isMobile ? MOBILE_CFG.minConfidence : 0.65
       });
       hands.onResults(onHandResults);
       handLoop = true;
 
-      async function tick() {
+      let lastHandSend = 0;
+      async function tick(nowTs = performance.now()) {
         if (!handLoop || !cameraStream) return;
-        try {
-          if ($('webcam').readyState >= 2) await hands.send({ image: $('webcam') });
-        } catch (e) {}
+        const interval = isMobile ? MOBILE_CFG.handIntervalMs : 0;
+        if ((!interval || nowTs - lastHandSend >= interval) && $('webcam').readyState >= 2) {
+          lastHandSend = nowTs;
+          try { await hands.send({ image: $('webcam') }); } catch (e) {}
+        }
         requestAnimationFrame(tick);
       }
-      tick();
+      requestAnimationFrame(tick);
       toast('摄像头已开启');
     } catch (e) {
       toast('无法开启摄像头：请检查权限或 HTTPS / localhost 环境');
@@ -2782,13 +2808,6 @@
     const sceneEl = $('scene');
     if ((e.target === sceneEl || e.target === document.body) && started && Math.random() > 0.45) {
       burst(e.clientX, e.clientY);
-    }
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      $('audio')?.pause();
-      if ($('musicToggle')) $('musicToggle').textContent = '播放';
     }
   });
 })();
